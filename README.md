@@ -471,3 +471,4 @@ The MCP server includes detailed debug logging that appears in the Gemini CLI co
 4. Run `npm run build` to ensure compilation
 5. Test with the Gemini CLI
 6. Submit a pull request
+
