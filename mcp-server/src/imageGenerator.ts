@@ -20,12 +20,14 @@ const execAsync = promisify(exec);
 export class ImageGenerator {
   private ai: GoogleGenAI;
   private modelName: string;
-  private static readonly DEFAULT_MODEL = 'gemini-3.1-flash-image-preview';
+  private static readonly DEFAULT_MODEL = 'gemini-3.1-flash-image';
 
   constructor(authConfig: AuthConfig) {
-    this.ai = new GoogleGenAI({
-      apiKey: authConfig.apiKey,
-    });
+    if (authConfig.vertexai) {
+      this.ai = new GoogleGenAI({ vertexai: true, project: authConfig.project, location: authConfig.location });
+    } else {
+      this.ai = new GoogleGenAI({ apiKey: authConfig.apiKey });
+    }
     this.modelName =
       process.env.NANOBANANA_MODEL || ImageGenerator.DEFAULT_MODEL;
     console.error(`DEBUG - Using image model: ${this.modelName}`);
@@ -99,6 +101,14 @@ export class ImageGenerator {
   }
 
   static validateAuthentication(): AuthConfig {
+    if (process.env.VERTEX_AI_PROJECT && process.env.VERTEX_AI_LOCATION) {
+      console.error("? Found Vertex AI configuration for project: ${process.env.VERTEX_AI_PROJECT}");
+      return {
+        vertexai: true,
+        project: process.env.VERTEX_AI_PROJECT,
+        location: process.env.VERTEX_AI_LOCATION,
+      };
+    }
     const nanoKey = process.env.NANOBANANA_API_KEY;
     if (nanoKey) {
       console.error('✓ Found NANOBANANA_API_KEY environment variable');
@@ -665,3 +675,4 @@ generatedFiles.push(fullPath);
     }
   }
 }
+
